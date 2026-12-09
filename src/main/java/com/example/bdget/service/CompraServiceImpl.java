@@ -23,6 +23,9 @@ public class CompraServiceImpl implements CompraService {
     @Autowired
     private CompraRepository compraRepository;
 
+    // Compra
+    // Busca id evento con precio total y cantidad
+    // Graba compra y devuelve respuesta
     @Override
     public CompraResponse createCompra(CompraRequest request) {
         Evento evento = eventoRepository.findById(request.getEventoId())
@@ -47,21 +50,30 @@ public class CompraServiceImpl implements CompraService {
         return response;
     }
 
+    // Resumen de compra
+    // Busca compra y evento por id
+    // Arma resumen de compra (Print + Atributos)
     @Override
-    public File generarResumen(Long compraId) {
+    public String construirResumen(Long compraId) {
         Compra compra = compraRepository.findById(compraId)
                 .orElseThrow(() -> new RuntimeException(
                         "No existe la compra con id " + compraId));
         Evento evento = eventoRepository.findById(compra.getEventoId())
                 .orElseThrow(() -> new RuntimeException(
                         "Id del evento no encontrado: " + compra.getEventoId()));
-        String contenido = "Resumen de Compra N° " + compra.getId() + "\n"
+        return "Resumen de Compra N° " + compra.getId() + "\n"
                 + "Evento: " + evento.getNombre() + "\n"
                 + "Cantidad de entradas: " + compra.getCantidad() + "\n"
                 + "Precio unitario: " + compra.getPrecioUnitario() + "\n"
                 + "Total: " + compra.getTotal() + "\n";
+    }
 
-        File archivo = new File("resumen_" + compra.getId() + ".txt");
+    // Guarda resumen y devuelve File en .txt
+    // String contenido armado por método construirResumen
+    @Override
+    public File generarResumen(Long compraId) {
+        String contenido = construirResumen(compraId);
+        File archivo = new File("resumen_" + compraId + ".txt");
         try {
             Files.writeString(archivo.toPath(), contenido);
         } catch (IOException e) {
@@ -70,6 +82,7 @@ public class CompraServiceImpl implements CompraService {
         return archivo;
     }
 
+    // Buscar compra por id en compraRepository
     @Override
     public Long obtenerEventoIdPorCompra(Long compraId) {
         return compraRepository.findById(compraId)

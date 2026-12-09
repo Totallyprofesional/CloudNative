@@ -6,17 +6,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "compra")
 public class Compra {
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private Long eventoId;
     private Integer cantidad;
     private Integer precioUnitario;
     private Integer total;
-    
+
     public Long getId() {
         return id;
     }
