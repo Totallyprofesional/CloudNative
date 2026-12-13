@@ -65,7 +65,7 @@ public class TicketController {
         return ticketService.ticketsPorEvento(eventoId);
     }
 
-    // Lista de ticket por usuario
+    // Listar tickets por usuario
     @GetMapping("/usuario/{usuario}")
     public List<Asset> ticketsPorUsuario(@PathVariable String usuario) {
         return ticketService.ticketsPorUsuario(usuario);
