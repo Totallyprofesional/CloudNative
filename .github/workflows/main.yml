@@ -84,6 +84,8 @@ jobs:
             docker stop my-app || true && docker rm my-app || true
             # Iniciar el contenedor
             docker run -d --name my-app \
+            --network app-net \
+            -e RABBITMQ_HOST=rabbitmq \
             -v /mnt/efs:/app/efs \
             -e AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }} \
             -e AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }} \
