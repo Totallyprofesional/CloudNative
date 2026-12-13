@@ -76,6 +76,10 @@ jobs:
             echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
             # Descargar la última versión de la imagen
             docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest
+            # my-app busca a rabbitmq por nombre
+            docker network create app-net || true
+            # enciende o crea RabbitMQ
+            docker start rabbitmq || docker run -d --name rabbitmq --network app-net --restart unless-stopped -p 15672:15672 rabbitmq:3-management
             # Parar y eliminar cualquier contenedor previo
             docker stop my-app || true && docker rm my-app || true
             # Iniciar el contenedor
