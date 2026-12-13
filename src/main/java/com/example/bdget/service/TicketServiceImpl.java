@@ -30,6 +30,9 @@ public class TicketServiceImpl implements TicketService {
     @Autowired
     private TicketRepository ticketRepository;
 
+    @Autowired
+    private ProductorService productorService;
+
     @Value("${efs.path}")
     private String efsPath;
 
@@ -39,6 +42,7 @@ public class TicketServiceImpl implements TicketService {
     @Autowired
     private AwsService awsService;
 
+    // Genera ticket, busca datos, guarda en File
     @Override
     public TicketResponse generarTicket(TicketRequest request) {
         Evento evento = eventoRepository.findById(request.getEventoId())
@@ -62,7 +66,6 @@ public class TicketServiceImpl implements TicketService {
                 + "Cantidad de entradas: " + ticket.getCantidad() + "\n"
                 + "Precio unitario: " + ticket.getPrecioUnitario() + "\n"
                 + "Total: " + ticket.getTotal() + "\n";
-
         try {
             Path carpeta = Paths.get(efsPath, "evento" + evento.getId(), ticket.getUsuario());
             Files.createDirectories(carpeta);
@@ -71,9 +74,13 @@ public class TicketServiceImpl implements TicketService {
             throw new RuntimeException("No se pudo guardar el ticket en el EFS", e);
         }
 
+        // Envia mensaje de ticket automatico 
+        productorService.enviarTicket(contenido);
+
         return toResponse(ticket, evento.getNombre());
     }
 
+    // Sube ticket a AWS S3
     @Override
     public String subirTicket(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -89,6 +96,7 @@ public class TicketServiceImpl implements TicketService {
                 "evento" + ticket.getEventoId() + "/" + ticket.getUsuario() + "/", archivo);
     }
 
+    // Lista tickets por evento
     @Override
     public List<Asset> ticketsPorEvento(Long eventoId) {
         try {
@@ -101,6 +109,7 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
+    // Lista tickets por usuario
     @Override
     public List<Asset> ticketsPorUsuario(String usuario) {
         try {
@@ -113,6 +122,8 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
+    // Actualiza ticket
+    // Bsusca por id, se modifican datos por input y guarda
     @Override
     public TicketResponse actualizarTicket(Long ticketId, TicketUpdateRequest request) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -153,6 +164,7 @@ public class TicketServiceImpl implements TicketService {
         return toResponse(ticket, evento.getNombre());
     }
 
+    // Elimina tickets, busca ruta S3 y borra
     @Override
     public void eliminarTicket(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
@@ -171,6 +183,7 @@ public class TicketServiceImpl implements TicketService {
         ticketRepository.delete(ticket);
     }
 
+    // Desarga ticket dede S3
     @Override
     public byte[] descargarTicket(Long ticketId) {
         String key = obtenerRutaS3(ticketId);
@@ -181,6 +194,8 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
+    // Muestra estadisticas por evento
+    // Busca por id, obtiene datos de estadistica
     @Override
     public EstadisticasResponse estadisticasPorEvento(Long eventoId) {
         Evento evento = eventoRepository.findById(eventoId)
@@ -200,11 +215,13 @@ public class TicketServiceImpl implements TicketService {
         return response;
     }
 
+    // Muestra ruta de ticket en archivo txt
     private Path rutaTicket(Ticket ticket) {
         return Paths.get(efsPath, "evento" + ticket.getEventoId(),
                 ticket.getUsuario(), "ticket" + ticket.getId() + ".txt");
     }
 
+    // Respuesta datos de ticket
     private TicketResponse toResponse(Ticket ticket, String nombreEvento) {
         TicketResponse response = new TicketResponse();
         response.setId(ticket.getId());
@@ -216,6 +233,7 @@ public class TicketServiceImpl implements TicketService {
         return response;
     }
 
+    // Muestra nombre de ticket
     @Override
     public String obtenerNombreArchivo(Long id) {
         ticketRepository.findById(id)
@@ -223,10 +241,12 @@ public class TicketServiceImpl implements TicketService {
         return "ticket" + id + ".txt";
     }
 
+    // Muestra ruta de archivo compuesto
     @Override
     public String obtenerRutaS3(Long id) {
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
         return "evento" + ticket.getEventoId() + "/" + ticket.getUsuario() + "/ticket" + id + ".txt";
     }
+
 }

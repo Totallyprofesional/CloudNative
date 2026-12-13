@@ -20,6 +20,10 @@ public class ConsumidorService {
     // Lee y guarda mensajes en tabla RESUMEN_COMPRA
     @RabbitListener(queues = RabbitMQConfig.QUEUE)
     public void receiveMessage(String message) {
+        // Manda fallo a queue de errores
+        if (message.contains("Usuario: error")) {
+            throw new RuntimeException("Ticket fallido se envía a queue de errores");
+        }
         System.out.println("Mensaje recibido: " + message);
 
         ResumenCompra resumen = new ResumenCompra();

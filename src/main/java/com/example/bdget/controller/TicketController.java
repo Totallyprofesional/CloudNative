@@ -34,17 +34,20 @@ public class TicketController {
         this.ticketService = ticketService;
     }
 
+    // Generar ticket
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TicketResponse generarTicket(@Valid @RequestBody TicketRequest request) {
         return ticketService.generarTicket(request);
     }
 
+    // Subir ticket
     @PostMapping("/{id}/subir")
     public String subirTicket(@PathVariable Long id) {
         return ticketService.subirTicket(id);
     }
 
+    // Descargar ticket
     @GetMapping("/{id}/descargar")
     public ResponseEntity<ByteArrayResource> descargarTicket(@PathVariable Long id) {
         byte[] data = ticketService.descargarTicket(id);
@@ -56,28 +59,33 @@ public class TicketController {
                 .body(new ByteArrayResource(data));
     }
 
+    // Listar tickets por evento
     @GetMapping("/evento/{eventoId}")
     public List<Asset> ticketsPorEvento(@PathVariable Long eventoId) {
         return ticketService.ticketsPorEvento(eventoId);
     }
 
+    // Lista de ticket por usuario
     @GetMapping("/usuario/{usuario}")
     public List<Asset> ticketsPorUsuario(@PathVariable String usuario) {
         return ticketService.ticketsPorUsuario(usuario);
     }
 
+    // Actualizar ticket
     @PutMapping("/{id}")
     public TicketResponse actualizarTicket(@PathVariable Long id,
             @Valid @RequestBody TicketUpdateRequest request) {
         return ticketService.actualizarTicket(id, request);
     }
 
+    // Eliminar ticket
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminarTicket(@PathVariable Long id) {
         ticketService.eliminarTicket(id);
     }
 
+    // Obtener estadisticas por evento
     @GetMapping("/evento/{eventoId}/estadisticas")
     public EstadisticasResponse estadisticasPorEvento(@PathVariable Long eventoId) {
         return ticketService.estadisticasPorEvento(eventoId);
