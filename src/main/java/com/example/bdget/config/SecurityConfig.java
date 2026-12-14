@@ -18,7 +18,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rol Descargador puede descargar tickets
+                        //  Rol Descargador puede descargar tickets
                         .requestMatchers(HttpMethod.GET, "/tickets/*/descargar").hasRole("Descargador")
                         // Entre el resto, solo el rol Gestor 
                         .anyRequest().hasRole("Gestor"))
