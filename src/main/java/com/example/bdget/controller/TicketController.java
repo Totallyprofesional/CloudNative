@@ -72,7 +72,7 @@ public class TicketController {
     }
 
     // Actualizar ticket
-    @PutMapping("/{id}")
+    @PutMapping("/{id}")  
     public TicketResponse actualizarTicket(@PathVariable Long id,
             @Valid @RequestBody TicketUpdateRequest request) {
         return ticketService.actualizarTicket(id, request);
