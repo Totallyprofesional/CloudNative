@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-@Configuration 
+@Configuration
 @EnableWebSecurity
 public class SecurityConfig {  
 
@@ -18,7 +18,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Solo el rol Descargador puede descargar tickets
+                        // Rol Descargador puede descargar tickets
                         .requestMatchers(HttpMethod.GET, "/tickets/*/descargar").hasRole("Descargador")
                         // Entre el resto, solo el rol Gestor 
                         .anyRequest().hasRole("Gestor"))
