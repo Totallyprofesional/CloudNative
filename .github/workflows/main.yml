@@ -59,7 +59,7 @@ jobs:
       - name: Push BFF Image
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-bff:latest
-     # Paso 5: Configurar credenciales de AWS para SSH, incluyendo AWS_SESSION_TOKEN
+      # Paso 5: Configurar credenciales de AWS para SSH, incluyendo AWS_SESSION_TOKEN
       - name: Set up AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
