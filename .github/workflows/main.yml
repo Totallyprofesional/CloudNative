@@ -50,7 +50,15 @@ jobs:
       - name: Push Docker Image
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest
-          
+
+      # Paso 4.5: Construir y subir la imagen del BFF
+      - name: Build BFF Image
+        run: |
+          docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/my-bff:latest ./bff
+
+      - name: Push BFF Image
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/my-bff:latest
      # Paso 5: Configurar credenciales de AWS para SSH, incluyendo AWS_SESSION_TOKEN
       - name: Set up AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
@@ -76,6 +84,7 @@ jobs:
             echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
             # Descargar la última versión de la imagen
             docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-bff:latest
             # my-app busca a rabbitmq por nombre
             docker network create app-net || true
             # enciende o crea RabbitMQ
@@ -91,5 +100,13 @@ jobs:
             -e AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }} \
             -e AWS_SESSION_TOKEN=${{ secrets.AWS_SESSION_TOKEN }} \
             -p 8080:8080 ${{ secrets.DOCKERHUB_USERNAME }}/my-app:latest 
+            # BFF: orquesta llamadas a my-app y a las colas
+            docker stop bff || true && docker rm bff || true
+            docker run -d --name bff \
+            --restart unless-stopped \
+            --network app-net \
+            -e RABBITMQ_HOST=rabbitmq \
+            -e BDGET_URL=http://my-app:8080 \
+            -p 8081:8081 ${{ secrets.DOCKERHUB_USERNAME }}/my-bff:latest
           EOF
   
